@@ -1,122 +1,276 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const JellyfishBookApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class JellyfishBookApp extends StatelessWidget {
+  const JellyfishBookApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'P2 test',
+      title: 'クラゲ図鑑',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF4FC3F7),
+          brightness: Brightness.light,
+        ),
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const HomeScreen(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
+  void _showMessage(BuildContext context, String label) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('「$label」画面はこれから作成します'),
+        duration: const Duration(seconds: 1),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    // PCブラウザでもスマホサイズ（390x844）で体験できるように中央配置
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
+      backgroundColor: const Color(0xFFDFF4FF),
       body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
+        child: Container(
+          width: 390,
+          height: 844,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x261565C0),
+                blurRadius: 24,
+                offset: Offset(0, 10),
+              ),
+            ],
+            // 淡い青〜海らしい透明感のあるグラデーション
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFFEBF8FF), // 水面近くの澄んだ淡い青
+                Color(0xFFC7ECFF), // 透明感のある水色
+                Color(0xFF96D7FA), // 少し深みのある淡い海色
+              ],
+            ),
+          ),
+          child: Stack(
+            children: [
+              // ゆるやかな波（CustomPainterで描画）
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _WavePainter(),
+                ),
+              ),
+
+              // 真ん中に「クラゲ図鑑」
+              const Align(
+                alignment: Alignment(0, -0.08),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'クラゲ図鑑',
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 3,
+                        color: Color(0xFF144A6E),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // 左下：「読む」（本の形の上） / 右下：「育てる」（水槽の形の上）
+              Positioned(
+                left: 28,
+                right: 28,
+                bottom: 36,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _ActionBadgeButton(
+                      label: '読む',
+                      onTap: () => _showMessage(context, '読む'),
+                      painter: _BookShapePainter(),
+                    ),
+                    _ActionBadgeButton(
+                      label: '育てる',
+                      onTap: () => _showMessage(context, '育てる'),
+                      painter: _TankShapePainter(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionBadgeButton extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  final CustomPainter painter;
+
+  const _ActionBadgeButton({
+    required this.label,
+    required this.onTap,
+    required this.painter,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: 128,
+        height: 104,
+        child: Stack(
+          alignment: Alignment.center,
           children: [
-            const Text('ボタンを押した回数'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+            CustomPaint(
+              size: const Size(128, 104),
+              painter: painter,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF124363),
+                ),
+              ),
             ),
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
     );
   }
+}
+
+// 淡い海の中に溶け込むゆるやかな波
+class _WavePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final backWavePaint = Paint()
+      ..color = const Color(0x55FFFFFF)
+      ..style = PaintingStyle.fill;
+
+    final frontWavePaint = Paint()
+      ..color = const Color(0x73B8E6FF)
+      ..style = PaintingStyle.fill;
+
+    // 奥の波
+    final backPath = Path()..moveTo(0, size.height * 0.56);
+    for (double x = 0; x <= size.width; x += 4) {
+      final y = size.height * 0.56 +
+          math.sin((x / size.width) * math.pi * 2) * 14;
+      backPath.lineTo(x, y);
+    }
+    backPath
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(backPath, backWavePaint);
+
+    // 手前の波
+    final frontPath = Path()..moveTo(0, size.height * 0.68);
+    for (double x = 0; x <= size.width; x += 4) {
+      final y = size.height * 0.68 +
+          math.cos((x / size.width) * math.pi * 2 + 0.6) * 18;
+      frontPath.lineTo(x, y);
+    }
+    frontPath
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(frontPath, frontWavePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// 左下用：開いた本・本のシルエット
+class _BookShapePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fillPaint = Paint()
+      ..color = const Color(0xD9FFFFFF)
+      ..style = PaintingStyle.fill;
+
+    final borderPaint = Paint()
+      ..color = const Color(0xFF5BA4CF)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+
+    final rect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(10, 18, size.width - 20, size.height - 28),
+      const Radius.circular(18),
+    );
+    canvas.drawRRect(rect, fillPaint);
+    canvas.drawRRect(rect, borderPaint);
+
+    // 背表紙・ページ風のライン
+    canvas.drawLine(
+      Offset(size.width / 2, 18),
+      Offset(size.width / 2, size.height - 10),
+      borderPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// 右下用：水槽の形
+class _TankShapePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final waterFill = Paint()
+      ..color = const Color(0xB8E0F6FF)
+      ..style = PaintingStyle.fill;
+
+    final rimPaint = Paint()
+      ..color = const Color(0xFF4F9EC9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4;
+
+    // 水槽のフチとガラス感
+    final tankRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(12, 22, size.width - 24, size.height - 30),
+      const Radius.circular(14),
+    );
+    canvas.drawRRect(tankRect, waterFill);
+    canvas.drawRRect(tankRect, rimPaint);
+
+    // 上部の縁（水槽の口）
+    canvas.drawLine(
+      const Offset(8, 22),
+      Offset(size.width - 8, 22),
+      rimPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
