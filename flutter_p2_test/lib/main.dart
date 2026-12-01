@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 void main() {
@@ -8,6 +9,16 @@ void main() {
 class JellyfishBookApp extends StatelessWidget {
   const JellyfishBookApp({super.key});
 
+  // 丸ゴシック系フォントのフォールバック一覧
+  static const List<String> _roundedFontFallback = [
+    'Hiragino Maru Gothic ProN',
+    'M PLUS Rounded 1c',
+    'Yu Gothic UI',
+    'Meiryo',
+    'Noto Sans JP',
+    'sans-serif',
+  ];
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -15,9 +26,17 @@ class JellyfishBookApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
+        fontFamily: 'Hiragino Maru Gothic ProN',
+        fontFamilyFallback: _roundedFontFallback,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF4FC3F7),
+          seedColor: const Color(0xFF29B6F6),
           brightness: Brightness.light,
+        ),
+        textTheme: const TextTheme(
+          bodyMedium: TextStyle(
+            fontFamily: 'Hiragino Maru Gothic ProN',
+            fontFamilyFallback: _roundedFontFallback,
+          ),
         ),
       ),
       home: const HomeScreen(),
@@ -39,79 +58,110 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // PCブラウザでもスマホサイズ（390x844）で体験できるように中央配置
     return Scaffold(
-      backgroundColor: const Color(0xFFDFF4FF),
+      backgroundColor: const Color(0xFFD6F0FC),
       body: Center(
         child: Container(
           width: 390,
           height: 844,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(34),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x261565C0),
-                blurRadius: 24,
-                offset: Offset(0, 10),
+                color: Color(0x2E0B4F6C),
+                blurRadius: 28,
+                offset: Offset(0, 14),
               ),
             ],
-            // 淡い青〜海らしい透明感のあるグラデーション
+            // 水面〜海中にかけてのリアルなグラデーション
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
+              stops: [0.0, 0.26, 0.68, 1.0],
               colors: [
-                Color(0xFFEBF8FF), // 水面近くの澄んだ淡い青
-                Color(0xFFC7ECFF), // 透明感のある水色
-                Color(0xFF96D7FA), // 少し深みのある淡い海色
+                Color(0xFFF2FBFF), // 水面近くの明るい光
+                Color(0xFFC5EBFA), // 透明感のある浅瀬
+                Color(0xFF7EC8EA), // 少し深みのある海
+                Color(0xFF4FA3CC), // 下部の落ち着いた海色
               ],
             ),
           ),
           child: Stack(
             children: [
-              // ゆるやかな波（CustomPainterで描画）
+              // リアルな海背景（光の筋・コースティクス・多層波・泡）
               Positioned.fill(
                 child: CustomPaint(
-                  painter: _WavePainter(),
+                  painter: _RealisticOceanPainter(),
                 ),
               ),
 
               // 真ん中に「クラゲ図鑑」
-              const Align(
-                alignment: Alignment(0, -0.08),
+              Align(
+                alignment: const Alignment(0, -0.07),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      'クラゲ図鑑',
-                      style: TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 3,
-                        color: Color(0xFF144A6E),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.34),
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          width: 1.5,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x18135D7A),
+                            blurRadius: 16,
+                            offset: Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: const Text(
+                        'クラゲ図鑑',
+                        style: TextStyle(
+                          fontSize: 35,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 3.5,
+                          color: Color(0xFF104862),
+                          shadows: [
+                            Shadow(
+                              color: Color(0xB3FFFFFF),
+                              offset: Offset(0, 2),
+                              blurRadius: 6,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
 
-              // 左下：「読む」（本の形の上） / 右下：「育てる」（水槽の形の上）
+              // 左下：「読む」（リアルな本の上） / 右下：「育てる」（リアルな水槽の上）
               Positioned(
-                left: 28,
-                right: 28,
-                bottom: 36,
+                left: 22,
+                right: 22,
+                bottom: 30,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _ActionBadgeButton(
+                    _RealisticActionButton(
                       label: '読む',
                       onTap: () => _showMessage(context, '読む'),
-                      painter: _BookShapePainter(),
+                      painter: _RealisticBookPainter(),
+                      labelOffset: const Offset(0, -2),
                     ),
-                    _ActionBadgeButton(
+                    _RealisticActionButton(
                       label: '育てる',
                       onTap: () => _showMessage(context, '育てる'),
-                      painter: _TankShapePainter(),
+                      painter: _RealisticTankPainter(),
+                      labelOffset: const Offset(0, 8),
                     ),
                   ],
                 ),
@@ -124,153 +174,128 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _ActionBadgeButton extends StatelessWidget {
+class _RealisticActionButton extends StatefulWidget {
   final String label;
   final VoidCallback onTap;
   final CustomPainter painter;
+  final Offset labelOffset;
 
-  const _ActionBadgeButton({
+  const _RealisticActionButton({
     required this.label,
     required this.onTap,
     required this.painter,
+    this.labelOffset = Offset.zero,
   });
+
+  @override
+  State<_RealisticActionButton> createState() => _RealisticActionButtonState();
+}
+
+class _RealisticActionButtonState extends State<_RealisticActionButton> {
+  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
-      child: SizedBox(
-        width: 128,
-        height: 104,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            CustomPaint(
-              size: const Size(128, 104),
-              painter: painter,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF124363),
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.95 : 1.0,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOutCubic,
+        child: SizedBox(
+          width: 146,
+          height: 122,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              CustomPaint(
+                size: const Size(146, 122),
+                painter: widget.painter,
+              ),
+              Transform.translate(
+                offset: widget.labelOffset,
+                child: Text(
+                  widget.label,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.2,
+                    color: Color(0xFF0E3E56),
+                    shadows: [
+                      Shadow(
+                        color: Color(0xE6FFFFFF),
+                        offset: Offset(0, 1),
+                        blurRadius: 4,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-// 淡い海の中に溶け込むゆるやかな波
-class _WavePainter extends CustomPainter {
+// リアルな海背景：光の差し込み・水面ゆらぎ・重なる波・気泡
+class _RealisticOceanPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final backWavePaint = Paint()
-      ..color = const Color(0x55FFFFFF)
-      ..style = PaintingStyle.fill;
+    // 1. 上部からの光の筋（Sunbeams）
+    final rayConfigs = [
+      (0.16, 48.0, 0.14),
+      (0.42, 72.0, 0.11),
+      (0.70, 56.0, 0.13),
+      (0.88, 38.0, 0.09),
+    ];
+    for (final (xRatio, width, alpha) in rayConfigs) {
+      final startX = size.width * xRatio;
+      final rayPath = Path()
+        ..moveTo(startX - width * 0.35, 0)
+        ..lineTo(startX + width * 0.35, 0)
+        ..lineTo(startX + width * 1.35, size.height * 0.72)
+        ..lineTo(startX - width * 0.25, size.height * 0.72)
+        ..close();
 
-    final frontWavePaint = Paint()
-      ..color = const Color(0x73B8E6FF)
-      ..style = PaintingStyle.fill;
+      final rayPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: alpha),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height * 0.72));
 
-    // 奥の波
-    final backPath = Path()..moveTo(0, size.height * 0.56);
-    for (double x = 0; x <= size.width; x += 4) {
-      final y = size.height * 0.56 +
-          math.sin((x / size.width) * math.pi * 2) * 14;
-      backPath.lineTo(x, y);
+      canvas.drawPath(rayPath, rayPaint);
     }
-    backPath
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(backPath, backWavePaint);
 
-    // 手前の波
-    final frontPath = Path()..moveTo(0, size.height * 0.68);
-    for (double x = 0; x <= size.width; x += 4) {
-      final y = size.height * 0.68 +
-          math.cos((x / size.width) * math.pi * 2 + 0.6) * 18;
-      frontPath.lineTo(x, y);
+    // 2. 水面近くのゆらめく光の輪（コースティクス風）
+    final causticPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..color = Colors.white.withValues(alpha: 0.24);
+
+    for (int i = 0; i < 6; i++) {
+      final cx = size.width * (0.14 + i * 0.15);
+      final cy = size.height * (0.11 + (i % 2) * 0.045);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(cx, cy),
+          width: 66,
+          height: 22,
+        ),
+        causticPaint,
+      );
     }
-    frontPath
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(frontPath, frontWavePaint);
-  }
 
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-// 左下用：開いた本・本のシルエット
-class _BookShapePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final fillPaint = Paint()
-      ..color = const Color(0xD9FFFFFF)
-      ..style = PaintingStyle.fill;
-
-    final borderPaint = Paint()
-      ..color = const Color(0xFF5BA4CF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
-
-    final rect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(10, 18, size.width - 20, size.height - 28),
-      const Radius.circular(18),
-    );
-    canvas.drawRRect(rect, fillPaint);
-    canvas.drawRRect(rect, borderPaint);
-
-    // 背表紙・ページ風のライン
-    canvas.drawLine(
-      Offset(size.width / 2, 18),
-      Offset(size.width / 2, size.height - 10),
-      borderPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-// 右下用：水槽の形
-class _TankShapePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final waterFill = Paint()
-      ..color = const Color(0xB8E0F6FF)
-      ..style = PaintingStyle.fill;
-
-    final rimPaint = Paint()
-      ..color = const Color(0xFF4F9EC9)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4;
-
-    // 水槽のフチとガラス感
-    final tankRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(12, 22, size.width - 24, size.height - 30),
-      const Radius.circular(14),
-    );
-    canvas.drawRRect(tankRect, waterFill);
-    canvas.drawRRect(tankRect, rimPaint);
-
-    // 上部の縁（水槽の口）
-    canvas.drawLine(
-      const Offset(8, 22),
-      Offset(size.width - 8, 22),
-      rimPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
+    // 3. 奥の波（少し淡い水色）
+    final backWavePath = Path()..moveTo(0, size.height * 0.54);
+    for (double x
